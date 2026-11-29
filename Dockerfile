@@ -20,9 +20,11 @@ ENV DB_CONNECTION=sqlite \
 RUN php --ri pdo_sqlite \
     && composer install --no-interaction --prefer-dist \
     && touch "$DB_DATABASE" \
-    && php artisan migrate --seed --force \
+    && php artisan migrate --seed --seeder=ArticleSeeder --force \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chown www-data:www-data database "$DB_DATABASE"
 
 EXPOSE 10000
+
+CMD ["sh", "-c", "php artisan db:seed --class=RoleSeeder --force && exec apache2-foreground"]

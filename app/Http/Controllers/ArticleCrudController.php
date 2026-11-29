@@ -18,11 +18,15 @@ class ArticleCrudController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Article::class);
+
         return view('lab7::form', ['article' => new Article()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Article::class);
+
         $article = Article::create($this->validatedArticle($request));
 
         return redirect()->route('lab7.articles.show', $article)->with('status', 'Статья создана.');
@@ -35,11 +39,15 @@ class ArticleCrudController extends Controller
 
     public function edit(Article $article): View
     {
+        $this->authorize('update', $article);
+
         return view('lab7::form', compact('article'));
     }
 
     public function update(Request $request, Article $article): RedirectResponse
     {
+        $this->authorize('update', $article);
+
         $article->update($this->validatedArticle($request));
 
         return redirect()->route('lab7.articles.show', $article)->with('status', 'Статья обновлена.');
@@ -47,6 +55,8 @@ class ArticleCrudController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
+        $this->authorize('delete', $article);
+
         $article->delete();
 
         return redirect()->route('lab7.home')->with('status', 'Статья удалена.');

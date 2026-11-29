@@ -2,6 +2,8 @@
 
 return [
 
+    'lab_moderator_password' => env('LAB_MODERATOR_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

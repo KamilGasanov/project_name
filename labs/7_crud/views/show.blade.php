@@ -9,11 +9,15 @@
     <p class="crud-body">{{ $article->body }}</p>
 
     <div class="crud-actions">
-        <a class="crud-button" href="{{ route('lab7.articles.edit', $article) }}">Редактировать</a>
+        @can('update', $article)
+            <a class="crud-button" href="{{ route('lab7.articles.edit', $article) }}">Редактировать</a>
+        @endcan
+        @can('delete', $article)
         <form method="post" action="{{ route('lab7.articles.destroy', $article) }}" onsubmit="return confirm('Удалить эту статью?')">
             @csrf
             @method('DELETE')
             <button class="crud-button crud-danger" type="submit">Удалить</button>
         </form>
+        @endcan
     </div>
 @endsection

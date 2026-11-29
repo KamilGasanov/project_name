@@ -28,6 +28,8 @@ class CommentController extends Controller
 
     public function store(Request $request, Article $article): RedirectResponse
     {
+        $this->authorize('comment', $article);
+
         $article->comments()->create($this->validatedComment($request));
 
         return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий добавлен.');
@@ -35,11 +37,15 @@ class CommentController extends Controller
 
     public function edit(Article $article, Comment $comment): View
     {
+        $this->authorize('moderate-comments');
+
         return view('lab8::edit', compact('article', 'comment'));
     }
 
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse
     {
+        $this->authorize('moderate-comments');
+
         $comment->update($this->validatedComment($request));
 
         return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий обновлён.');
@@ -47,6 +53,8 @@ class CommentController extends Controller
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
     {
+        $this->authorize('moderate-comments');
+
         $comment->delete();
 
         return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий удалён.');

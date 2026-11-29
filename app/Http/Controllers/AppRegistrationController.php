@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,9 @@ class AppRegistrationController extends Controller
             'password.confirmed' => 'Пароли должны совпадать.',
         ]);
 
-        User::create($data);
+        $user = new User($data);
+        $user->role()->associate(Role::where('code', Role::READER)->first());
+        $user->save();
 
         return redirect()->route('lab9.login')->with('status', 'Аккаунт создан. Теперь войдите.');
     }

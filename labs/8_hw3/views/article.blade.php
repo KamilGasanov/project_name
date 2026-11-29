@@ -13,6 +13,7 @@
             <li>
                 <strong>{{ $entry->author }}</strong>
                 <p class="crud-body">{{ $entry->body }}</p>
+                @can('moderate-comments')
                 <div class="crud-actions">
                     <a href="{{ route('lab8.articles.comments.edit', [$article, $entry]) }}">Редактировать</a>
                     <form method="post" action="{{ route('lab8.articles.comments.destroy', [$article, $entry]) }}" onsubmit="return confirm('Удалить комментарий?')">
@@ -21,12 +22,19 @@
                         <button class="crud-button crud-danger" type="submit">Удалить</button>
                     </form>
                 </div>
+                @endcan
             </li>
         @empty
             <li>Комментариев пока нет.</li>
         @endforelse
     </ul>
 
-    <h2>Добавить комментарий</h2>
-    @include('lab8::form')
+    @can('comment', $article)
+        <h2>Добавить комментарий</h2>
+        @include('lab8::form')
+    @else
+        @guest
+            <p><a href="{{ route('lab9.login') }}">Войдите, чтобы добавить комментарий</a></p>
+        @endguest
+    @endcan
 @endsection

@@ -4,7 +4,9 @@
 
 @section('crud-content')
     <h1>Управление статьями</h1>
-    <a class="crud-button" href="{{ route('lab7.articles.create') }}">Добавить статью</a>
+    @can('create', \App\Models\Article::class)
+        <a class="crud-button" href="{{ route('lab7.articles.create') }}">Добавить статью</a>
+    @endcan
 
     @if ($articles->isEmpty())
         <p>{{ $articles->total() ? 'На этой странице нет статей.' : 'Статей пока нет.' }}</p>
