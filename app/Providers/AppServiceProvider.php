@@ -35,5 +35,6 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(base_path('labs/6_articles/migrations'));
         $this->loadMigrationsFrom(base_path('labs/8_hw3/migrations'));
         $this->loadMigrationsFrom(base_path('labs/10_roles/migrations'));
+        $this->loadMigrationsFrom(base_path('labs/11_hw4/migrations'));
     }
 }

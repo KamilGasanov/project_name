@@ -41,6 +41,7 @@
         <nav class="container" aria-label="Основное меню">
             @php
                 $routePrefix = match (true) {
+                    request()->routeIs('lab11.*') => 'lab11.',
                     request()->routeIs('lab10.*') => 'lab10.',
                     request()->routeIs('lab9.*') => 'lab9.',
                     request()->routeIs('lab8.*') => 'lab8.',

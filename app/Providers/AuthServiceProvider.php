@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Article;
+use App\Models\Comment;
 use App\Models\Role;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
@@ -27,18 +28,23 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::before(function (User $user, string $ability, array $arguments): ?bool {
-            $article = $arguments[0] ?? null;
-            $isArticleAction = ($article === Article::class || $article instanceof Article)
+            $subject = $arguments[0] ?? null;
+            $isArticleAction = ($subject === Article::class || $subject instanceof Article)
                 && in_array($ability, ['create', 'update', 'delete', 'comment'], true);
 
-            if (($isArticleAction || $ability === 'moderate-comments') && $user->role?->code === Role::MODERATOR) {
+            $isCommentAction = $ability === 'manage-comment' && $subject instanceof Comment;
+
+            if (($isArticleAction || $isCommentAction) && $user->role?->code === Role::MODERATOR) {
                 return true;
             }
 
             return null;
         });
 
-        Gate::define('moderate-comments', fn (?User $user) =>
-            Response::deny('Редактировать и удалять комментарии может только модератор.'));
+        Gate::define('manage-comment', function (?User $user, Comment $comment): Response {
+            return $user !== null && $comment->user_id !== null && (int) $comment->user_id === (int) $user->getKey()
+                ? Response::allow()
+                : Response::deny('Редактировать и удалять комментарий может его автор или модератор.');
+        });
     }
 }

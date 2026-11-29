@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class CommentController extends Controller
@@ -13,6 +14,7 @@ class CommentController extends Controller
     public function articles(): View
     {
         return view('lab8::index', [
+            'section' => $this->section(),
             'articles' => Article::withCount('comments')->latest('published_at')->orderByDesc('id')->get(),
         ]);
     }
@@ -20,8 +22,9 @@ class CommentController extends Controller
     public function index(Article $article): View
     {
         return view('lab8::article', [
+            'section' => $this->section(),
             'article' => $article,
-            'comments' => $article->comments()->latest('id')->get(),
+            'comments' => $article->comments()->with('user')->latest('id')->get(),
             'comment' => new Comment(),
         ]);
     }
@@ -30,48 +33,53 @@ class CommentController extends Controller
     {
         $this->authorize('comment', $article);
 
-        $article->comments()->create($this->validatedComment($request));
+        $user = $request->user();
+        $comment = $article->comments()->make($this->validatedComment($request));
+        $comment->author = Str::limit($user->name, 100, '');
+        $comment->user()->associate($user);
+        $comment->save();
 
-        return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий добавлен.');
+        return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий добавлен.');
     }
 
     public function edit(Article $article, Comment $comment): View
     {
-        $this->authorize('moderate-comments');
+        $this->authorize('manage-comment', $comment);
 
-        return view('lab8::edit', compact('article', 'comment'));
+        return view('lab8::edit', ['section' => $this->section(), 'article' => $article, 'comment' => $comment]);
     }
 
     public function update(Request $request, Article $article, Comment $comment): RedirectResponse
     {
-        $this->authorize('moderate-comments');
+        $this->authorize('manage-comment', $comment);
 
         $comment->update($this->validatedComment($request));
 
-        return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий обновлён.');
+        return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий обновлён.');
     }
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
     {
-        $this->authorize('moderate-comments');
+        $this->authorize('manage-comment', $comment);
 
         $comment->delete();
 
-        return redirect()->route('lab8.articles.show', $article)->with('status', 'Комментарий удалён.');
+        return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий удалён.');
     }
 
     private function validatedComment(Request $request): array
     {
         return $request->validate([
-            'author' => ['required', 'string', 'max:100'],
             'body' => ['required', 'string', 'max:3000'],
         ], [
-            'author.required' => 'Введите имя.',
-            'author.string' => 'Имя должно быть текстом.',
-            'author.max' => 'Имя должно содержать не более 100 символов.',
             'body.required' => 'Введите комментарий.',
             'body.string' => 'Комментарий должен быть текстом.',
             'body.max' => 'Комментарий должен содержать не более 3000 символов.',
         ]);
+    }
+
+    private function section(): string
+    {
+        return request()->routeIs('lab11.*') ? 'lab11' : 'lab8';
     }
 }

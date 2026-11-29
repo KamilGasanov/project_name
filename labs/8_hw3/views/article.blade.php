@@ -3,7 +3,7 @@
 @section('title', $article->title)
 
 @section('crud-content')
-    <p><a href="{{ route('lab8.home') }}">К списку статей</a></p>
+    <p><a href="{{ route($section.'.home') }}">К списку статей</a></p>
     <h1>{{ $article->title }}</h1>
     <p class="crud-body">{{ $article->body }}</p>
 
@@ -11,12 +11,12 @@
     <ul class="crud-list">
         @forelse ($comments as $entry)
             <li>
-                <strong>{{ $entry->author }}</strong>
+                <strong>{{ $entry->user?->name ?? $entry->author }}</strong>
                 <p class="crud-body">{{ $entry->body }}</p>
-                @can('moderate-comments')
+                @can('manage-comment', $entry)
                 <div class="crud-actions">
-                    <a href="{{ route('lab8.articles.comments.edit', [$article, $entry]) }}">Редактировать</a>
-                    <form method="post" action="{{ route('lab8.articles.comments.destroy', [$article, $entry]) }}" onsubmit="return confirm('Удалить комментарий?')">
+                    <a href="{{ route($section.'.articles.comments.edit', [$article, $entry]) }}">Редактировать</a>
+                    <form method="post" action="{{ route($section.'.articles.comments.destroy', [$article, $entry]) }}" onsubmit="return confirm('Удалить комментарий?')">
                         @csrf
                         @method('DELETE')
                         <button class="crud-button crud-danger" type="submit">Удалить</button>
