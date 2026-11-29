@@ -10,7 +10,15 @@ class Comment extends Model
 {
     use HasFactory;
 
+    public const PENDING = 'pending';
+    public const APPROVED = 'approved';
+    public const REJECTED = 'rejected';
+
     protected $fillable = ['author', 'body'];
+
+    protected $attributes = [
+        'moderation_status' => self::PENDING,
+    ];
 
     public function user(): BelongsTo
     {

@@ -46,5 +46,9 @@ class AuthServiceProvider extends ServiceProvider
                 ? Response::allow()
                 : Response::deny('Редактировать и удалять комментарий может его автор или модератор.');
         });
+
+        Gate::define('review-comments', fn (?User $user): Response => $user?->role?->code === Role::MODERATOR
+            ? Response::allow()
+            : Response::deny('Очередь модерации доступна только модератору.'));
     }
 }

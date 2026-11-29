@@ -15,7 +15,7 @@ class CommentController extends Controller
     {
         return view('lab8::index', [
             'section' => $this->section(),
-            'articles' => Article::withCount('comments')->latest('published_at')->orderByDesc('id')->get(),
+            'articles' => Article::withCount('approvedComments as comments_count')->latest('published_at')->orderByDesc('id')->get(),
         ]);
     }
 
@@ -24,7 +24,7 @@ class CommentController extends Controller
         return view('lab8::article', [
             'section' => $this->section(),
             'article' => $article,
-            'comments' => $article->comments()->with('user')->latest('id')->get(),
+            'comments' => $article->approvedComments()->with('user')->latest('id')->get(),
             'comment' => new Comment(),
         ]);
     }
@@ -39,7 +39,8 @@ class CommentController extends Controller
         $comment->user()->associate($user);
         $comment->save();
 
-        return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий добавлен.');
+        return redirect()->route($this->section().'.articles.show', $article)
+            ->with('status', 'Комментарий ожидает модерации.');
     }
 
     public function edit(Article $article, Comment $comment): View
@@ -53,9 +54,17 @@ class CommentController extends Controller
     {
         $this->authorize('manage-comment', $comment);
 
-        $comment->update($this->validatedComment($request));
+        $data = $this->validatedComment($request);
+        $status = 'Комментарий остался без изменений.';
+        if ($comment->body !== $data['body']) {
+            Comment::whereKey($comment->getKey())->update([
+                'body' => $data['body'],
+                'moderation_status' => Comment::PENDING,
+            ]);
+            $status = 'Комментарий обновлён и ожидает модерации.';
+        }
 
-        return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий обновлён.');
+        return redirect()->route($this->section().'.articles.show', $article)->with('status', $status);
     }
 
     public function destroy(Article $article, Comment $comment): RedirectResponse
@@ -80,6 +89,10 @@ class CommentController extends Controller
 
     private function section(): string
     {
-        return request()->routeIs('lab11.*') ? 'lab11' : 'lab8';
+        return match (true) {
+            request()->routeIs('lab13.*') => 'lab13',
+            request()->routeIs('lab11.*') => 'lab11',
+            default => 'lab8',
+        };
     }
 }

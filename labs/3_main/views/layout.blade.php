@@ -41,6 +41,7 @@
         <nav class="container" aria-label="Основное меню">
             @php
                 $routePrefix = match (true) {
+                    request()->routeIs('lab13.*') => 'lab13.',
                     request()->routeIs('lab12.*') => 'lab12.',
                     request()->routeIs('lab11.*') => 'lab11.',
                     request()->routeIs('lab10.*') => 'lab10.',
@@ -55,6 +56,11 @@
             @foreach (['home' => 'Главная', 'about' => 'О нас', 'contacts' => 'Контакты'] as $page => $label)
                 <a href="{{ route($routePrefix.$page) }}" @if (request()->routeIs($routePrefix.$page)) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
+            @if (request()->routeIs('lab13.*', 'lab8.*', 'lab10.*', 'lab11.*'))
+                @can('review-comments')
+                    <a href="{{ route('lab13.queue') }}" @if (request()->routeIs('lab13.queue')) aria-current="page" @endif>Модерация</a>
+                @endcan
+            @endif
             @if (request()->routeIs('lab12.*', 'lab10.*', 'lab7.*', 'lab8.*'))
                 @can('create', \App\Models\Article::class)
                     <a href="{{ route(request()->routeIs('lab12.*') ? 'lab12.articles.create' : 'lab7.articles.create') }}">Создать новость</a>

@@ -20,4 +20,9 @@ class Article extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function approvedComments(): HasMany
+    {
+        return $this->comments()->where('moderation_status', Comment::APPROVED);
+    }
 }
