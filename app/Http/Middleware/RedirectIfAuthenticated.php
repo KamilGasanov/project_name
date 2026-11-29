@@ -21,7 +21,9 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                return $request->routeIs('lab9.*')
+                    ? redirect()->route('lab9.account')
+                    : redirect(RouteServiceProvider::HOME);
             }
         }
 

@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->loadViewsFrom(base_path('labs/6_articles/views'), 'lab6');
         $this->loadViewsFrom(base_path('labs/7_crud/views'), 'lab7');
         $this->loadViewsFrom(base_path('labs/8_hw3/views'), 'lab8');
+        $this->loadViewsFrom(base_path('labs/9_app_reg/views'), 'lab9');
         $this->loadMigrationsFrom(base_path('labs/6_articles/migrations'));
         $this->loadMigrationsFrom(base_path('labs/8_hw3/migrations'));
     }

@@ -28,3 +28,5 @@ Route::prefix('6_articles')->name('lab6.')->group(base_path('labs/6_articles/rou
 Route::prefix('7_crud')->name('lab7.')->group(base_path('labs/7_crud/routes.php'));
 
 Route::prefix('8_hw3')->name('lab8.')->group(base_path('labs/8_hw3/routes.php'));
+
+Route::prefix('9_app_reg')->name('lab9.')->group(base_path('labs/9_app_reg/routes.php'));
