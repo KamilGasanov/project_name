@@ -4,7 +4,8 @@
 
 @section('crud-content')
     <h1>@yield('title')</h1>
-    <form class="crud-form" method="post" action="{{ $article->exists ? route('lab7.articles.update', $article) : route('lab7.articles.store') }}">
+    @php($section = request()->routeIs('lab12.*') ? 'lab12' : 'lab7')
+    <form class="crud-form" method="post" action="{{ $article->exists ? route('lab7.articles.update', $article) : route($section.'.articles.store') }}">
         @csrf
         @if ($article->exists)
             @method('PUT')
@@ -30,7 +31,7 @@
         </div>
         <div class="crud-actions">
             <button class="crud-button" type="submit">Сохранить</button>
-            <a href="{{ $article->exists ? route('lab7.articles.show', $article) : route('lab7.home') }}">Отмена</a>
+            <a href="{{ $article->exists ? route('lab7.articles.show', $article) : route($section.'.home') }}">Отмена</a>
         </div>
     </form>
 @endsection

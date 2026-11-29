@@ -34,3 +34,5 @@ Route::prefix('9_app_reg')->name('lab9.')->group(base_path('labs/9_app_reg/route
 Route::prefix('10_roles')->name('lab10.')->group(base_path('labs/10_roles/routes.php'));
 
 Route::prefix('11_hw4')->name('lab11.')->group(base_path('labs/11_hw4/routes.php'));
+
+Route::prefix('12_email')->name('lab12.')->group(base_path('labs/12_email/routes.php'));

@@ -13,7 +13,9 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'smtp'),
+    'default' => env('MAIL_MAILER', 'log'),
+
+    'moderator_address' => env('MAIL_MODERATOR_ADDRESS'),
 
     /*
     |--------------------------------------------------------------------------
@@ -42,8 +44,12 @@ return [
             'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => 10,
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
+        ],
+
+        'resend' => [
+            'transport' => 'resend',
         ],
 
         'ses' => [

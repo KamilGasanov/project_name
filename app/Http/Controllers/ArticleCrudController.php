@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ArticlePublished;
 use App\Models\Article;
+use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Resend\Laravel\Exceptions\ApiKeyIsMissing;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ArticleCrudController extends Controller
 {
@@ -28,8 +33,23 @@ class ArticleCrudController extends Controller
         $this->authorize('create', Article::class);
 
         $article = Article::create($this->validatedArticle($request));
+        $section = $request->routeIs('lab12.*') ? 'lab12' : 'lab7';
+        $recipient = config('mail.moderator_address')
+            ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
+        $status = 'Статья создана.';
 
-        return redirect()->route('lab7.articles.show', $article)->with('status', 'Статья создана.');
+        if ($recipient) {
+            try {
+                Mail::to($recipient)->send(new ArticlePublished($article));
+            } catch (TransportExceptionInterface | ApiKeyIsMissing $exception) {
+                report($exception);
+                $status = 'Статья создана. Отправить письмо модератору не удалось.';
+            }
+        } else {
+            $status = 'Статья создана. Адрес модератора не настроен.';
+        }
+
+        return redirect()->route($section.'.articles.show', $article)->with('status', $status);
     }
 
     public function show(Article $article): View
