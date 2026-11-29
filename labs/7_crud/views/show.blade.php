@@ -3,7 +3,13 @@
 @section('title', $article->title)
 
 @section('crud-content')
-    @php($section = request()->routeIs('lab12.*') ? 'lab12' : 'lab7')
+    @php
+        $section = match (true) {
+            request()->routeIs('lab14.*') => 'lab14',
+            request()->routeIs('lab12.*') => 'lab12',
+            default => 'lab7',
+        };
+    @endphp
     <p><a href="{{ route($section.'.home') }}">К списку статей</a></p>
     <h1>{{ $article->title }}</h1>
     <time datetime="{{ $article->published_at->toDateString() }}">{{ $article->published_at->format('d.m.Y') }}</time>

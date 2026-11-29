@@ -38,3 +38,5 @@ Route::prefix('11_hw4')->name('lab11.')->group(base_path('labs/11_hw4/routes.php
 Route::prefix('12_email')->name('lab12.')->group(base_path('labs/12_email/routes.php'));
 
 Route::prefix('13_moderation')->name('lab13.')->group(base_path('labs/13_moderation/routes.php'));
+
+Route::prefix('14_mass_1')->name('lab14.')->group(base_path('labs/14_mass_1/routes.php'));

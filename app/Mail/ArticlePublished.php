@@ -7,7 +7,7 @@ use Illuminate\Mail\Mailable;
 
 class ArticlePublished extends Mailable
 {
-    public function __construct(public Article $article)
+    public function __construct(public Article $article, public ?string $articleUrl = null)
     {
     }
 

@@ -4,7 +4,13 @@
 
 @section('crud-content')
     <h1>@yield('title')</h1>
-    @php($section = request()->routeIs('lab12.*') ? 'lab12' : 'lab7')
+    @php
+        $section = match (true) {
+            request()->routeIs('lab14.*') => 'lab14',
+            request()->routeIs('lab12.*') => 'lab12',
+            default => 'lab7',
+        };
+    @endphp
     <form class="crud-form" method="post" action="{{ $article->exists ? route('lab7.articles.update', $article) : route($section.'.articles.store') }}">
         @csrf
         @if ($article->exists)

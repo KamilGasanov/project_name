@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\VeryLongJob;
 use App\Mail\ArticlePublished;
 use App\Models\Article;
 use App\Models\Role;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Resend\Laravel\Exceptions\ApiKeyIsMissing;
@@ -32,13 +35,27 @@ class ArticleCrudController extends Controller
     {
         $this->authorize('create', Article::class);
 
-        $article = Article::create($this->validatedArticle($request));
-        $section = $request->routeIs('lab12.*') ? 'lab12' : 'lab7';
+        $data = $this->validatedArticle($request);
+        $section = match (true) {
+            $request->routeIs('lab14.*') => 'lab14',
+            $request->routeIs('lab12.*') => 'lab12',
+            default => 'lab7',
+        };
         $recipient = config('mail.moderator_address')
             ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
-        $status = 'Статья создана.';
 
-        if ($recipient) {
+        if ($section === 'lab14' && $recipient) {
+            $article = DB::transaction(function () use ($data, $recipient): Article {
+                $article = Article::create($data);
+                $url = route('lab14.articles.show', $article);
+                Bus::dispatch((new VeryLongJob($article, $recipient, $url))->onConnection('database')->beforeCommit());
+
+                return $article;
+            });
+            $status = 'Статья создана. Письмо добавлено в очередь.';
+        } elseif ($recipient) {
+            $article = Article::create($data);
+            $status = 'Статья создана.';
             try {
                 Mail::to($recipient)->send(new ArticlePublished($article));
             } catch (TransportExceptionInterface | ApiKeyIsMissing $exception) {
@@ -46,6 +63,7 @@ class ArticleCrudController extends Controller
                 $status = 'Статья создана. Отправить письмо модератору не удалось.';
             }
         } else {
+            $article = Article::create($data);
             $status = 'Статья создана. Адрес модератора не настроен.';
         }
 
