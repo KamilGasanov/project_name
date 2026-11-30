@@ -9,6 +9,15 @@ use Illuminate\Http\Request;
 
 class ArticleNotificationController extends Controller
 {
+    public function readAll(Request $request): RedirectResponse
+    {
+        $request->user()->unreadNotifications()
+            ->where('type', ArticleCreatedNotification::class)
+            ->update(['read_at' => now()]);
+
+        return back();
+    }
+
     public function open(Request $request, string $notification): RedirectResponse
     {
         $notice = $request->user()->notifications()

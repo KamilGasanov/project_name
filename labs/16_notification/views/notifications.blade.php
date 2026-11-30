@@ -16,6 +16,14 @@
                 @empty
                     <li>Нет непрочитанных уведомлений.</li>
                 @endforelse
+                @if ($notices->isNotEmpty())
+                    <li>
+                        <form method="post" action="{{ route('lab16.notifications.readAll') }}">
+                            @csrf
+                            <button type="submit">Пометить все прочитанными</button>
+                        </form>
+                    </li>
+                @endif
             </ul>
         </details>
     @endif
