@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · Учебный сайт</title>
     <style>
+        .nav-logout button {
+            border: 0;
+            border-radius: .4rem;
+            padding: .45rem .65rem;
+            background: transparent;
+            color: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+        .nav-logout button:hover, .nav-logout button:focus-visible { background: #334e6d; }
         * { box-sizing: border-box; }
         body {
             display: flex;
@@ -35,6 +45,39 @@
         footer { border-top: 1px solid #dae3ed; padding-block: 1rem; }
     </style>
     @stack('styles')
+    <style>
+        .reader-notifications { position: relative; align-self: center; color: #fff; }
+        .reader-notifications summary { cursor: pointer; padding: .45rem .65rem; }
+        .reader-notifications-list {
+            position: absolute;
+            z-index: 2;
+            width: min(20rem, calc(100vw - 2rem));
+            max-height: 18rem;
+            overflow: auto;
+            margin: .25rem 0 0;
+            padding: .5rem;
+            border: 1px solid #dae3ed;
+            border-radius: .5rem;
+            background: #fff;
+            color: #17263b;
+            list-style: none;
+            overflow-wrap: anywhere;
+        }
+        .reader-notifications-list li { padding: .3rem; }
+        .reader-notifications-list button {
+            padding: .2rem;
+            border: 0;
+            background: none;
+            color: #243d83;
+            font: inherit;
+            text-align: left;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        @media (max-width: 43rem) {
+            .reader-notifications { flex-basis: 100%; }
+        }
+    </style>
     @php
         $pusher = config('broadcasting.connections.pusher');
         $liveNotifications = config('broadcasting.default') === 'pusher' && filled($pusher['key'] ?? null)
@@ -50,6 +93,7 @@
         <nav class="container" aria-label="Основное меню">
             @php
                 $routePrefix = match (true) {
+                    request()->routeIs('lab16.*') => 'lab16.',
                     request()->routeIs('lab15.*') => 'lab15.',
                     request()->routeIs('lab14.*') => 'lab14.',
                     request()->routeIs('lab13.*') => 'lab13.',
@@ -79,6 +123,15 @@
             @endif
             @if (request()->routeIs('lab7.*', 'lab8.*', 'lab9.*'))
                 <a href="{{ route('lab10.home') }}">Новости и роли</a>
+            @endif
+            @include('lab16::notifications')
+            @if (request()->routeIs('lab16.*'))
+                @auth('web')
+                    <form class="nav-logout" method="post" action="{{ route('lab9.logout') }}">
+                        @csrf
+                        <button type="submit">Выйти</button>
+                    </form>
+                @endauth
             @endif
         </nav>
     </header>

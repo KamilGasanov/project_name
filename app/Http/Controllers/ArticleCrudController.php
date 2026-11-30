@@ -7,11 +7,14 @@ use App\Jobs\VeryLongJob;
 use App\Mail\ArticlePublished;
 use App\Models\Article;
 use App\Models\Role;
+use App\Models\User;
+use App\Notifications\ArticleCreatedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 use Resend\Laravel\Exceptions\ApiKeyIsMissing;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -38,6 +41,7 @@ class ArticleCrudController extends Controller
 
         $data = $this->validatedArticle($request);
         $section = match (true) {
+            $request->routeIs('lab16.*') => 'lab16',
             $request->routeIs('lab15.*') => 'lab15',
             $request->routeIs('lab14.*') => 'lab14',
             $request->routeIs('lab12.*') => 'lab12',
@@ -46,9 +50,15 @@ class ArticleCrudController extends Controller
         $recipient = config('mail.moderator_address')
             ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
 
-        $queuedMail = in_array($section, ['lab14', 'lab15'], true) && $recipient;
-        $article = DB::transaction(function () use ($data, $recipient, $queuedMail, $section): Article {
+        $queuedMail = in_array($section, ['lab14', 'lab15', 'lab16'], true) && $recipient;
+        $publisherId = $request->user()->getKey();
+        $article = DB::transaction(function () use ($data, $recipient, $queuedMail, $section, $publisherId): Article {
             $article = Article::create($data);
+
+            User::where('id', '!=', $publisherId)
+                ->whereHas('role', fn ($roles) => $roles->where('code', Role::READER))
+                ->chunkById(100, fn ($readers) => Notification::send($readers, new ArticleCreatedNotification($article)));
+
             $driver = config('broadcasting.default');
             $pusher = config('broadcasting.connections.pusher');
             if ($driver === 'log' || ($driver === 'pusher' && filled($pusher['key'])

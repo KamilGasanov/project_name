@@ -36,11 +36,13 @@ class AppServiceProvider extends ServiceProvider
         $this->loadViewsFrom(base_path('labs/13_moderation/views'), 'lab13');
         $this->loadViewsFrom(base_path('labs/14_mass_1/views'), 'lab14');
         $this->loadViewsFrom(base_path('labs/15_mass_2/views'), 'lab15');
+        $this->loadViewsFrom(base_path('labs/16_notification/views'), 'lab16');
         $this->loadMigrationsFrom(base_path('labs/6_articles/migrations'));
         $this->loadMigrationsFrom(base_path('labs/8_hw3/migrations'));
         $this->loadMigrationsFrom(base_path('labs/10_roles/migrations'));
         $this->loadMigrationsFrom(base_path('labs/11_hw4/migrations'));
         $this->loadMigrationsFrom(base_path('labs/13_moderation/migrations'));
         $this->loadMigrationsFrom(base_path('labs/14_mass_1/migrations'));
+        $this->loadMigrationsFrom(base_path('labs/16_notification/migrations'));
     }
 }
