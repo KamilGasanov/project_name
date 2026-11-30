@@ -6,6 +6,7 @@
     <p><a href="{{ route($section.'.home') }}">К списку статей</a></p>
     <h1>{{ $article->title }}</h1>
     <p class="crud-body">{{ $article->body }}</p>
+    @yield('article-actions')
 
     <h2>Комментарии</h2>
     <ul class="crud-list">

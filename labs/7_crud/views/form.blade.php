@@ -6,14 +6,16 @@
     <h1>@yield('title')</h1>
     @php
         $section = match (true) {
+            request()->routeIs('lab17.*') => 'lab17',
             request()->routeIs('lab16.*') => 'lab16',
             request()->routeIs('lab15.*') => 'lab15',
             request()->routeIs('lab14.*') => 'lab14',
             request()->routeIs('lab12.*') => 'lab12',
             default => 'lab7',
         };
+        $editSection = $section === 'lab17' ? 'lab17' : 'lab7';
     @endphp
-    <form class="crud-form" method="post" action="{{ $article->exists ? route('lab7.articles.update', $article) : route($section.'.articles.store') }}">
+    <form class="crud-form" method="post" action="{{ $article->exists ? route($editSection.'.articles.update', $article) : route($section.'.articles.store') }}">
         @csrf
         @if ($article->exists)
             @method('PUT')
@@ -39,7 +41,7 @@
         </div>
         <div class="crud-actions">
             <button class="crud-button" type="submit">Сохранить</button>
-            <a href="{{ $article->exists ? route('lab7.articles.show', $article) : route($section.'.home') }}">Отмена</a>
+            <a href="{{ $article->exists ? route($editSection.'.articles.show', $article) : route($section.'.home') }}">Отмена</a>
         </div>
     </form>
 @endsection

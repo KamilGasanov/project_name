@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
+use App\Labs\ArticleCache\ArticleCache;
 use App\Mail\ArticlePublished;
 use App\Models\Article;
 use App\Models\Role;
@@ -35,12 +36,13 @@ class ArticleCrudController extends Controller
         return view('lab7::form', ['article' => new Article()]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ArticleCache $cache): RedirectResponse
     {
         $this->authorize('create', Article::class);
 
         $data = $this->validatedArticle($request);
         $section = match (true) {
+            $request->routeIs('lab17.*') => 'lab17',
             $request->routeIs('lab16.*') => 'lab16',
             $request->routeIs('lab15.*') => 'lab15',
             $request->routeIs('lab14.*') => 'lab14',
@@ -50,7 +52,7 @@ class ArticleCrudController extends Controller
         $recipient = config('mail.moderator_address')
             ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
 
-        $queuedMail = in_array($section, ['lab14', 'lab15', 'lab16'], true) && $recipient;
+        $queuedMail = in_array($section, ['lab14', 'lab15', 'lab16', 'lab17'], true) && $recipient;
         $publisherId = $request->user()->getKey();
         $article = DB::transaction(function () use ($data, $recipient, $queuedMail, $section, $publisherId): Article {
             $article = Article::create($data);
@@ -73,6 +75,8 @@ class ArticleCrudController extends Controller
 
             return $article;
         });
+
+        $cache->forgetPages();
 
         if ($queuedMail) {
             $status = 'Статья создана. Письмо добавлено в очередь.';
@@ -103,22 +107,28 @@ class ArticleCrudController extends Controller
         return view('lab7::form', compact('article'));
     }
 
-    public function update(Request $request, Article $article): RedirectResponse
+    public function update(Request $request, Article $article, ArticleCache $cache): RedirectResponse
     {
         $this->authorize('update', $article);
 
         $article->update($this->validatedArticle($request));
+        $cache->flush();
 
-        return redirect()->route('lab7.articles.show', $article)->with('status', 'Статья обновлена.');
+        $section = $request->routeIs('lab17.*') ? 'lab17' : 'lab7';
+
+        return redirect()->route($section.'.articles.show', $article)->with('status', 'Статья обновлена.');
     }
 
-    public function destroy(Article $article): RedirectResponse
+    public function destroy(Request $request, Article $article, ArticleCache $cache): RedirectResponse
     {
         $this->authorize('delete', $article);
 
         $article->delete();
+        $cache->flush();
 
-        return redirect()->route('lab7.home')->with('status', 'Статья удалена.');
+        $section = $request->routeIs('lab17.*') ? 'lab17' : 'lab7';
+
+        return redirect()->route($section.'.home')->with('status', 'Статья удалена.');
     }
 
     private function validatedArticle(Request $request): array

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Labs\ArticleCache\ArticleCache;
 use App\Models\Comment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class CommentModerationController extends Controller
         ]);
     }
 
-    public function update(Request $request, Comment $comment): RedirectResponse
+    public function update(Request $request, Comment $comment, ArticleCache $cache): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in([Comment::APPROVED, Comment::REJECTED])],
@@ -32,6 +33,10 @@ class CommentModerationController extends Controller
                 ->where('moderation_status', Comment::PENDING)
                 ->where('body', $comment->body)
                 ->update(['moderation_status' => $data['status']]);
+
+        if ($changed && $data['status'] === Comment::APPROVED) {
+            $cache->forgetComments($comment->article_id);
+        }
 
         $message = match (true) {
             ! $changed => 'Комментарий уже обработан или изменён. Проверьте очередь ещё раз.',

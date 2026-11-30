@@ -12,11 +12,13 @@
     <ul class="crud-list">
         @forelse ($articles as $article)
             <li>
-                <h2><a href="{{ route('lab8.articles.show', $article) }}">{{ $article->title }}</a></h2>
+                <h2><a href="{{ route(($section ?? 'lab8').'.articles.show', $article) }}">{{ $article->title }}</a></h2>
                 <span>Комментариев: {{ $article->comments_count }}</span>
-                @can('update', $article)
-                    · <a href="{{ route('lab7.articles.show', $article) }}">Управлять новостью</a>
-                @endcan
+                @if (($section ?? null) !== 'lab17')
+                    @can('update', $article)
+                        · <a href="{{ route('lab7.articles.show', $article) }}">Управлять новостью</a>
+                    @endcan
+                @endif
             </li>
         @empty
             <li>Новостей пока нет.</li>

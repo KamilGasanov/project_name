@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'default' => env('CACHE_DRIVER', 'file'),
+    'default' => env('CACHE_DRIVER', 'database'),
 
     /*
     |--------------------------------------------------------------------------
@@ -47,6 +47,11 @@ return [
             'table' => 'cache',
             'connection' => null,
             'lock_connection' => null,
+        ],
+
+        'articles' => [
+            'driver' => 'database',
+            'table' => 'article_cache',
         ],
 
         'file' => [

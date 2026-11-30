@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Labs\ArticleCache\ArticleCache;
 use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\RedirectResponse;
@@ -50,7 +51,7 @@ class CommentController extends Controller
         return view('lab8::edit', ['section' => $this->section(), 'article' => $article, 'comment' => $comment]);
     }
 
-    public function update(Request $request, Article $article, Comment $comment): RedirectResponse
+    public function update(Request $request, Article $article, Comment $comment, ArticleCache $cache): RedirectResponse
     {
         $this->authorize('manage-comment', $comment);
 
@@ -61,17 +62,19 @@ class CommentController extends Controller
                 'body' => $data['body'],
                 'moderation_status' => Comment::PENDING,
             ]);
+            $cache->forgetComments($article->getKey());
             $status = 'Комментарий обновлён и ожидает модерации.';
         }
 
         return redirect()->route($this->section().'.articles.show', $article)->with('status', $status);
     }
 
-    public function destroy(Article $article, Comment $comment): RedirectResponse
+    public function destroy(Article $article, Comment $comment, ArticleCache $cache): RedirectResponse
     {
         $this->authorize('manage-comment', $comment);
 
         $comment->delete();
+        $cache->forgetComments($article->getKey());
 
         return redirect()->route($this->section().'.articles.show', $article)->with('status', 'Комментарий удалён.');
     }
@@ -90,6 +93,7 @@ class CommentController extends Controller
     private function section(): string
     {
         return match (true) {
+            request()->routeIs('lab17.*') => 'lab17',
             request()->routeIs('lab13.*') => 'lab13',
             request()->routeIs('lab11.*') => 'lab11',
             default => 'lab8',
