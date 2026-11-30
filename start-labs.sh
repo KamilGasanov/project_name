@@ -15,6 +15,7 @@ fi
 
 if [[ -s "$DB_DATABASE" ]]; then
     php artisan migrate --force
+    php artisan db:seed --class=RoleSeeder --force
 else
     touch -- "$DB_DATABASE"
     php artisan migrate --force --seed

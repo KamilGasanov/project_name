@@ -3,6 +3,7 @@
 return [
 
     'lab_moderator_password' => env('LAB_MODERATOR_PASSWORD'),
+    'lab_reader_password' => env('LAB_READER_PASSWORD'),
 
     /*
     |--------------------------------------------------------------------------

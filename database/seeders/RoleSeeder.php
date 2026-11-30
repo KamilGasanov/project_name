@@ -22,5 +22,15 @@ class RoleSeeder extends Seeder
         }
 
         User::whereNull('role_id')->update(['role_id' => $reader->id]);
+
+        $readerPassword = config('auth.lab_reader_password');
+        $readerEmail = 'gasanovkamil516@gmail.com';
+        if (filled($readerPassword) && User::where('email', $readerEmail)->doesntExist()) {
+            $reader->users()->create([
+                'email' => $readerEmail,
+                'name' => 'Камиль',
+                'password' => $readerPassword,
+            ]);
+        }
     }
 }
