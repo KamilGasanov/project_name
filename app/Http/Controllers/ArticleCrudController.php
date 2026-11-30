@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Mail\ArticlePublished;
 use App\Models\Article;
@@ -37,6 +38,7 @@ class ArticleCrudController extends Controller
 
         $data = $this->validatedArticle($request);
         $section = match (true) {
+            $request->routeIs('lab15.*') => 'lab15',
             $request->routeIs('lab14.*') => 'lab14',
             $request->routeIs('lab12.*') => 'lab12',
             default => 'lab7',
@@ -44,17 +46,27 @@ class ArticleCrudController extends Controller
         $recipient = config('mail.moderator_address')
             ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
 
-        if ($section === 'lab14' && $recipient) {
-            $article = DB::transaction(function () use ($data, $recipient): Article {
-                $article = Article::create($data);
-                $url = route('lab14.articles.show', $article);
-                Bus::dispatch((new VeryLongJob($article, $recipient, $url))->onConnection('database')->beforeCommit());
+        $queuedMail = in_array($section, ['lab14', 'lab15'], true) && $recipient;
+        $article = DB::transaction(function () use ($data, $recipient, $queuedMail, $section): Article {
+            $article = Article::create($data);
+            $driver = config('broadcasting.default');
+            $pusher = config('broadcasting.connections.pusher');
+            if ($driver === 'log' || ($driver === 'pusher' && filled($pusher['key'])
+                && filled($pusher['secret']) && filled($pusher['app_id']))) {
+                NewArticleEvent::dispatch($article->id, $article->title, route('lab15.articles.show', $article));
+            }
 
-                return $article;
-            });
+            if ($queuedMail) {
+                $url = route($section.'.articles.show', $article);
+                Bus::dispatch((new VeryLongJob($article, $recipient, $url))->onConnection('database')->beforeCommit());
+            }
+
+            return $article;
+        });
+
+        if ($queuedMail) {
             $status = 'Статья создана. Письмо добавлено в очередь.';
         } elseif ($recipient) {
-            $article = Article::create($data);
             $status = 'Статья создана.';
             try {
                 Mail::to($recipient)->send(new ArticlePublished($article));
@@ -63,7 +75,6 @@ class ArticleCrudController extends Controller
                 $status = 'Статья создана. Отправить письмо модератору не удалось.';
             }
         } else {
-            $article = Article::create($data);
             $status = 'Статья создана. Адрес модератора не настроен.';
         }
 

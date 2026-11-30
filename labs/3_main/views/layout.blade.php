@@ -35,12 +35,22 @@
         footer { border-top: 1px solid #dae3ed; padding-block: 1rem; }
     </style>
     @stack('styles')
+    @php
+        $pusher = config('broadcasting.connections.pusher');
+        $liveNotifications = config('broadcasting.default') === 'pusher' && filled($pusher['key'] ?? null)
+            && filled($pusher['secret'] ?? null) && filled($pusher['app_id'] ?? null)
+            && (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')));
+    @endphp
+    @if ($liveNotifications)
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 </head>
 <body>
     <header>
         <nav class="container" aria-label="Основное меню">
             @php
                 $routePrefix = match (true) {
+                    request()->routeIs('lab15.*') => 'lab15.',
                     request()->routeIs('lab14.*') => 'lab14.',
                     request()->routeIs('lab13.*') => 'lab13.',
                     request()->routeIs('lab12.*') => 'lab12.',
@@ -75,6 +85,9 @@
     <main class="container">
         <article>
             @yield('content')
+            @if ($liveNotifications)
+                <div id="app" data-pusher-key="{{ $pusher['key'] }}" data-pusher-cluster="{{ $pusher['options']['cluster'] }}" data-show-connection="{{ request()->routeIs('lab15.home') ? 'yes' : 'no' }}"></div>
+            @endif
         </article>
     </main>
     <footer>

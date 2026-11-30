@@ -6,6 +6,7 @@
     <h1>@yield('title')</h1>
     @php
         $section = match (true) {
+            request()->routeIs('lab15.*') => 'lab15',
             request()->routeIs('lab14.*') => 'lab14',
             request()->routeIs('lab12.*') => 'lab12',
             default => 'lab7',
