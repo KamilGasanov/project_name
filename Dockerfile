@@ -30,8 +30,8 @@ ENV DB_CONNECTION=sqlite \
     QUEUE_CONNECTION=database
 
 RUN php --ri pdo_sqlite \
-    && composer install --no-interaction --prefer-dist \
     && touch "$DB_DATABASE" \
+    && composer install --no-interaction --prefer-dist \
     && php artisan migrate --seed --seeder=ArticleSeeder --force \
     && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache \
