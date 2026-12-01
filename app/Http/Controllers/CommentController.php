@@ -93,6 +93,7 @@ class CommentController extends Controller
     private function section(): string
     {
         return match (true) {
+            request()->routeIs('lab18.*') => 'lab18',
             request()->routeIs('lab17.*') => 'lab17',
             request()->routeIs('lab13.*') => 'lab13',
             request()->routeIs('lab11.*') => 'lab11',

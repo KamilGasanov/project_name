@@ -41,18 +41,11 @@ class ArticleCrudController extends Controller
         $this->authorize('create', Article::class);
 
         $data = $this->validatedArticle($request);
-        $section = match (true) {
-            $request->routeIs('lab17.*') => 'lab17',
-            $request->routeIs('lab16.*') => 'lab16',
-            $request->routeIs('lab15.*') => 'lab15',
-            $request->routeIs('lab14.*') => 'lab14',
-            $request->routeIs('lab12.*') => 'lab12',
-            default => 'lab7',
-        };
+        $section = $this->section($request);
         $recipient = config('mail.moderator_address')
             ?: Role::where('code', Role::MODERATOR)->first()?->users()->oldest('id')->value('email');
 
-        $queuedMail = in_array($section, ['lab14', 'lab15', 'lab16', 'lab17'], true) && $recipient;
+        $queuedMail = in_array($section, ['lab14', 'lab15', 'lab16', 'lab17', 'lab18'], true) && $recipient;
         $publisherId = $request->user()->getKey();
         $article = DB::transaction(function () use ($data, $recipient, $queuedMail, $section, $publisherId): Article {
             $article = Article::create($data);
@@ -114,7 +107,7 @@ class ArticleCrudController extends Controller
         $article->update($this->validatedArticle($request));
         $cache->flush();
 
-        $section = $request->routeIs('lab17.*') ? 'lab17' : 'lab7';
+        $section = $this->section($request);
 
         return redirect()->route($section.'.articles.show', $article)->with('status', 'Статья обновлена.');
     }
@@ -126,9 +119,22 @@ class ArticleCrudController extends Controller
         $article->delete();
         $cache->flush();
 
-        $section = $request->routeIs('lab17.*') ? 'lab17' : 'lab7';
+        $section = $this->section($request);
 
         return redirect()->route($section.'.home')->with('status', 'Статья удалена.');
+    }
+
+    private function section(Request $request): string
+    {
+        return match (true) {
+            $request->routeIs('lab18.*') => 'lab18',
+            $request->routeIs('lab17.*') => 'lab17',
+            $request->routeIs('lab16.*') => 'lab16',
+            $request->routeIs('lab15.*') => 'lab15',
+            $request->routeIs('lab14.*') => 'lab14',
+            $request->routeIs('lab12.*') => 'lab12',
+            default => 'lab7',
+        };
     }
 
     private function validatedArticle(Request $request): array

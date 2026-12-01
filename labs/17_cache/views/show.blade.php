@@ -3,10 +3,10 @@
 @section('article-actions')
     <div class="crud-actions">
         @can('update', $article)
-            <a class="crud-button" href="{{ route('lab17.articles.edit', $article) }}">Редактировать статью</a>
+            <a class="crud-button" href="{{ route($section.'.articles.edit', $article) }}">Редактировать статью</a>
         @endcan
         @can('delete', $article)
-            <form method="post" action="{{ route('lab17.articles.destroy', $article) }}" onsubmit="return confirm('Удалить эту статью?')">
+            <form method="post" action="{{ route($section.'.articles.destroy', $article) }}" onsubmit="return confirm('Удалить эту статью?')">
                 @csrf
                 @method('DELETE')
                 <button class="crud-button crud-danger" type="submit">Удалить статью</button>

@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->loadViewsFrom(base_path('labs/15_mass_2/views'), 'lab15');
         $this->loadViewsFrom(base_path('labs/16_notification/views'), 'lab16');
         $this->loadViewsFrom(base_path('labs/17_cache/views'), 'lab17');
+        $this->loadViewsFrom(base_path('labs/18_planning/views'), 'lab18');
         $this->loadMigrationsFrom(base_path('labs/6_articles/migrations'));
         $this->loadMigrationsFrom(base_path('labs/8_hw3/migrations'));
         $this->loadMigrationsFrom(base_path('labs/10_roles/migrations'));
@@ -46,5 +47,6 @@ class AppServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(base_path('labs/14_mass_1/migrations'));
         $this->loadMigrationsFrom(base_path('labs/16_notification/migrations'));
         $this->loadMigrationsFrom(base_path('labs/17_cache/migrations'));
+        $this->loadMigrationsFrom(base_path('labs/18_planning/migrations'));
     }
 }

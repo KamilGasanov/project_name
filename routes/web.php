@@ -46,3 +46,5 @@ Route::prefix('15_mass_2')->name('lab15.')->group(base_path('labs/15_mass_2/rout
 Route::prefix('16_notification')->name('lab16.')->group(base_path('labs/16_notification/routes.php'));
 
 Route::prefix('17_cache')->name('lab17.')->group(base_path('labs/17_cache/routes.php'));
+
+Route::prefix('18_planning')->name('lab18.')->group(base_path('labs/18_planning/routes.php'));

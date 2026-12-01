@@ -14,11 +14,11 @@
             <li>
                 <h2><a href="{{ route(($section ?? 'lab8').'.articles.show', $article) }}">{{ $article->title }}</a></h2>
                 <span>Комментариев: {{ $article->comments_count }}</span>
-                @if (($section ?? null) !== 'lab17')
+                @unless (isset($section))
                     @can('update', $article)
                         · <a href="{{ route('lab7.articles.show', $article) }}">Управлять новостью</a>
                     @endcan
-                @endif
+                @endunless
             </li>
         @empty
             <li>Новостей пока нет.</li>

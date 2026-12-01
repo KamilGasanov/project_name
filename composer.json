@@ -25,6 +25,7 @@
     "autoload": {
         "psr-4": {
             "App\\Labs\\ArticleCache\\": "labs/17_cache/",
+            "App\\Labs\\Planning\\": "labs/18_planning/",
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"

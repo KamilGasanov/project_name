@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-as_web_user() {
-    setpriv --reuid=www-data --regid=www-data --init-groups "$@"
-}
+web_user=(setpriv --reuid=www-data --regid=www-data --init-groups)
 
-as_web_user php artisan db:seed --class=RoleSeeder --force
+"${web_user[@]}" php artisan db:seed --class=RoleSeeder --force
 
-apache_pid=
-worker_pid=
+pids=()
 stop_processes() {
-    if [[ -n "$apache_pid" ]]; then
-        kill -TERM "$apache_pid" 2>/dev/null || true
-    fi
-    if [[ -n "$worker_pid" ]]; then
-        kill -TERM "$worker_pid" 2>/dev/null || true
-    fi
+    for pid in "${pids[@]}"; do
+        kill -TERM "$pid" 2>/dev/null || true
+    done
     wait || true
 }
 trap stop_processes EXIT
@@ -23,10 +17,14 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 apache2-foreground &
-apache_pid=$!
-setpriv --reuid=www-data --regid=www-data --init-groups \
-    php artisan queue:work database --sleep=1 --tries=3 --no-interaction &
-worker_pid=$!
+pids+=("$!")
+"${web_user[@]}" php artisan queue:work database --sleep=1 --tries=3 --no-interaction &
+pids+=("$!")
 
-wait -n "$apache_pid" "$worker_pid"
+if [[ "${LAB_SCHEDULER_ENABLED:-0}" == 1 ]]; then
+    "${web_user[@]}" php artisan schedule:work --no-interaction &
+    pids+=("$!")
+fi
+
+wait -n "${pids[@]}"
 exit 1

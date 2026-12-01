@@ -6,6 +6,7 @@
     <h1>@yield('title')</h1>
     @php
         $section = match (true) {
+            request()->routeIs('lab18.*') => 'lab18',
             request()->routeIs('lab17.*') => 'lab17',
             request()->routeIs('lab16.*') => 'lab16',
             request()->routeIs('lab15.*') => 'lab15',
@@ -13,7 +14,7 @@
             request()->routeIs('lab12.*') => 'lab12',
             default => 'lab7',
         };
-        $editSection = $section === 'lab17' ? 'lab17' : 'lab7';
+        $editSection = in_array($section, ['lab17', 'lab18'], true) ? $section : 'lab7';
     @endphp
     <form class="crud-form" method="post" action="{{ $article->exists ? route($editSection.'.articles.update', $article) : route($section.'.articles.store') }}">
         @csrf
