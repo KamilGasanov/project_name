@@ -1,3 +1,43 @@
+# Учебный проект Laravel
+
+## Ссылки на лабораторные и домашние задания
+
+| Папка | Работа | Локально | Render |
+| --- | --- | --- | --- |
+| `3_main` | ЛР №1. Макет сайта | [Открыть](http://localhost:3000/3_main) | [Открыть](https://project-name-m8em.onrender.com/3_main) |
+| `4_preview` | ЛР №2. Статьи из JSON и галерея | [Статьи](http://localhost:3000/4_preview) · [О нас](http://localhost:3000/4_preview/about) | [Статьи](https://project-name-m8em.onrender.com/4_preview) · [О нас](https://project-name-m8em.onrender.com/4_preview/about) |
+| `5_reg` | ЛР №3. Форма регистрации | [Открыть](http://localhost:3000/5_reg/signin) | [Открыть](https://project-name-m8em.onrender.com/5_reg/signin) |
+| `6_articles` | ЛР №4. Список статей из базы | [Открыть](http://localhost:3000/6_articles) | [Открыть](https://project-name-m8em.onrender.com/6_articles) |
+| `7_crud` | ЛР №5. Пагинация и CRUD статей | [Открыть](http://localhost:3000/7_crud) | [Открыть](https://project-name-m8em.onrender.com/7_crud) |
+| `8_hw3` | ДЗ №3. Комментарии к статьям | [Открыть](http://localhost:3000/8_hw3) | [Открыть](https://project-name-m8em.onrender.com/8_hw3) |
+| `9_app_reg` | ЛР №6. Регистрация, вход и выход | [Открыть](http://localhost:3000/9_app_reg) | [Открыть](https://project-name-m8em.onrender.com/9_app_reg) |
+| `10_roles` | ЛР №7. Роли и политики | [Открыть](http://localhost:3000/10_roles) | [Открыть](https://project-name-m8em.onrender.com/10_roles) |
+| `11_hw4` | ДЗ №4. Права автора комментария | [Открыть](http://localhost:3000/11_hw4) | [Открыть](https://project-name-m8em.onrender.com/11_hw4) |
+| `12_email` | ЛР №8. Письмо о новой статье | [Открыть](http://localhost:3000/12_email) | [Открыть](https://project-name-m8em.onrender.com/12_email) |
+| `13_moderation` | ЛР №9. Модерация комментариев | [Статьи](http://localhost:3000/13_moderation) · [Очередь](http://localhost:3000/13_moderation/queue) | [Статьи](https://project-name-m8em.onrender.com/13_moderation) · [Очередь](https://project-name-m8em.onrender.com/13_moderation/queue) |
+| `14_mass_1` | ЛР №10. Отправка писем через очередь задач | [Открыть](http://localhost:3000/14_mass_1) | [Открыть](https://project-name-m8em.onrender.com/14_mass_1) |
+| `15_mass_2` | ЛР №11. Онлайн-уведомления о новых статьях | [Открыть](http://localhost:3000/15_mass_2) | [Открыть](https://project-name-m8em.onrender.com/15_mass_2) |
+| `16_notification` | ЛР №12. Уведомления читателей в базе | [Открыть](http://localhost:3000/16_notification) | [Открыть](https://project-name-m8em.onrender.com/16_notification) |
+| `17_cache` | ЛР №13. Кеширование новостей и комментариев | [Открыть](http://localhost:3000/17_cache) | [Открыть](https://project-name-m8em.onrender.com/17_cache) |
+| `18_planning` | ЛР №14. Планировщик и отчёт модератору | [Открыть](http://localhost:3000/18_planning) | [Открыть](https://project-name-m8em.onrender.com/18_planning) |
+| `19_backend` | ЛР №15. Backend API, список статей в JSON | [Открыть API](http://localhost:3000/api/19_backend/articles) | [Открыть API](https://project-name-m8em.onrender.com/api/19_backend/articles) |
+
+Очередь модерации открывается после входа под модератором. Для проверки API можно использовать [коллекцию Postman](labs/19_backend/backend.postman_collection.json).
+
+Работы по Python представлены скриншотами. [Задание 1](labs/1_python_1/image.png) · [Задание 2](labs/2_python_2/image.png)
+
+## Локальный запуск
+
+Эта команда запускает сайт и обработчик очереди из корня проекта.
+
+```bash
+bash start-labs.sh
+```
+
+Таблица использует порт `3000`. Если при запуске задан другой `LAB_PORT`, поменяйте порт в локальном адресе.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
