@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Http\Requests\RegisterUserRequest;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,29 +26,9 @@ class AppRegistrationController extends Controller
         return view('lab9::login');
     }
 
-    public function register(Request $request): RedirectResponse
+    public function register(RegisterUserRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['bail', 'required', 'string', 'min:8', 'confirmed',
-                function (string $attribute, string $value, \Closure $fail): void {
-                    if (strlen($value) > 72 || str_contains($value, "\0")) {
-                        $fail('Пароль должен занимать не более 72 байт и не содержать нулевой символ.');
-                    }
-                },
-            ],
-        ], [
-            'name.required' => 'Введите имя.',
-            'email.required' => 'Введите адрес электронной почты.',
-            'email.email' => 'Введите корректный адрес электронной почты.',
-            'email.unique' => 'Этот адрес уже зарегистрирован.',
-            'password.required' => 'Введите пароль.',
-            'password.min' => 'Пароль должен содержать не менее 8 символов.',
-            'password.confirmed' => 'Пароли должны совпадать.',
-        ]);
-
-        $user = new User($data);
+        $user = new User($request->validated());
         $user->role()->associate(Role::where('code', Role::READER)->first());
         $user->save();
 

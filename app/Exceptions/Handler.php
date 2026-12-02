@@ -27,4 +27,9 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    protected function shouldReturnJson($request, Throwable $e): bool
+    {
+        return $request->is('api/19_backend', 'api/19_backend/*') || parent::shouldReturnJson($request, $e);
+    }
 }
